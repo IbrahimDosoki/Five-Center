@@ -18,6 +18,9 @@ class DatabaseSeeder extends Seeder
             GradeSeeder::class,
             TrackSeeder::class,
             AdminSeeder::class,
+            TeacherSeeder::class,
+            AssistantSeeder::class,
+            StudentSeeder::class,
         ]);
     }
 }

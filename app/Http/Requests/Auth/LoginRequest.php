@@ -55,6 +55,20 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! auth()->user()->is_active) {
+            Auth::guard('web')->logout();
+
+            $this->session()->invalidate();
+
+            $this->session()->regenerateToken();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => __('Your account is inactive. Please contact an administrator.'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
