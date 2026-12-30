@@ -1,120 +1,213 @@
-<x-guest-layout>
-    <div class="mb-6">
-        <span class="block text-xs font-bold tracking-widest text-indigo-600 uppercase mb-1">Welcome back</span>
-        <h2 class="text-2xl font-bold text-gray-900 leading-tight">Sign in to FIVE CENTER</h2>
-        <p class="text-sm text-gray-500 mt-2">Use your center email or center credentials to continue.</p>
-    </div>
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <title>Sign in — {{ config('app.name', 'Five Center') }}</title>
 
-    <form method="POST" action="{{ route('login') }}" x-data="{ showPassword: false }">
-        @csrf
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        <!-- Email Address -->
-        <div class="relative">
-            <x-input-label for="email" :value="__('Email address')" />
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                </div>
-                <x-text-input id="email" class="block w-full pl-10" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="name@fivecenter.edu.eg" />
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS (Use @vite(['resources/css/app.css']) in production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#635bff',
+                            600: '#5249e8',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8f9fc;
+            color: #0f172a;
+        }
+        .brand-glow {
+            box-shadow: 0 6px 16px -4px rgba(99, 91, 255, 0.35);
+        }
+        .card-shadow {
+            box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main class="flex-grow flex flex-col items-center justify-center px-4 py-10 sm:py-14">
+
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3.5 mb-8">
+            <div class="w-12 h-12 rounded-2xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-xl brand-glow">
+                5
             </div>
-            <x-input-error :messages="$errors->get('email')" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-5">
-            <div class="flex items-center justify-between">
-                <x-input-label for="password" :value="__('Password')" />
-                @if (Route::has('password.request'))
-                    <a class="text-sm font-medium text-indigo-600 hover:text-indigo-500" href="{{ route('password.request') }}">
-                        {{ __('Forgot password?') }}
-                    </a>
-                @endif
-            </div>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                </div>
-                <x-text-input id="password" class="block w-full pl-10 pr-10"
-                                x-bind:type="showPassword ? 'text' : 'password'"
-                                name="password"
-                                required autocomplete="current-password"
-                                placeholder="Enter your password" />
-                <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                    <svg x-show="!showPassword" class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                    <svg x-show="showPassword" x-cloak class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 1.253 0 2.426.228 3.506.642M19.88 18.88a10.015 10.015 0 00-3.536-1.45M21 21l-9-9m11.33 1.33A10.025 10.025 0 0121 12c-1.274-4.057-5.064-7-9.542-7-1.253 0-2.426.228-3.506.642" />
-                    </svg>
-                </button>
-            </div>
-            <x-input-error :messages="$errors->get('password')" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center group cursor-pointer">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 cursor-pointer" name="remember">
-                <span class="ms-2 text-sm text-gray-600 group-hover:text-gray-900 transition-colors">{{ __('Remember me on this device') }}</span>
-            </label>
-        </div>
-
-        <div class="mt-6">
-            <x-primary-button>
-                {{ __('Sign in') }}
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-            </x-primary-button>
-        </div>
-    </form>
-
-    <!-- Demo Accounts (Simplified Placeholder as seen in screenshot) -->
-    <div class="mt-8 pt-8 border-t border-gray-100">
-        <div class="bg-gray-50/80 rounded-xl p-4 border border-dashed border-gray-300">
-            <div class="flex items-center gap-2 mb-3">
-                <div class="text-amber-500">
-                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                </div>
-                <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Demo accounts</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div class="p-2 bg-white rounded-lg border border-gray-200 text-left">
-                    <span class="block text-[10px] font-bold text-gray-400 uppercase leading-none mb-1">Admin</span>
-                    <span class="text-xs font-medium text-gray-700">Dr. Hala Mostafa</span>
-                </div>
-                <div class="p-2 bg-white rounded-lg border border-gray-200 text-left">
-                    <span class="block text-[10px] font-bold text-gray-400 uppercase leading-none mb-1">Teacher</span>
-                    <span class="text-xs font-medium text-gray-700">Ahmed Ibrahim</span>
-                </div>
-                <div class="p-2 bg-white rounded-lg border border-gray-200 text-left">
-                    <span class="block text-[10px] font-bold text-gray-400 uppercase leading-none mb-1">Assistant</span>
-                    <span class="text-xs font-medium text-gray-700">Mariam Hassan</span>
-                </div>
-                <div class="p-2 bg-white rounded-lg border border-gray-200 text-left">
-                    <span class="block text-[10px] font-bold text-gray-400 uppercase leading-none mb-1">Student</span>
-                    <span class="text-xs font-medium text-gray-700">Omar El-Sayed</span>
-                </div>
+            <div class="flex flex-col">
+                <span class="font-extrabold text-slate-900 tracking-tight text-xl leading-tight">FIVE CENTER</span>
+                <span class="text-xs font-semibold text-slate-400 tracking-widest uppercase leading-tight mt-0.5">EDUCATIONAL PLATFORM</span>
             </div>
         </div>
-    </div>
 
-    <div class="mt-8 text-center">
-        <p class="text-sm text-gray-500">
-            New student? 
-            <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500 underline underline-offset-4 decoration-indigo-200 hover:decoration-indigo-500 transition-all">
-                Create an account
-            </a>
-        </p>
-    </div>
-</x-guest-layout>
+        <!-- Login Card -->
+        <div class="w-full max-w-[480px] bg-white rounded-3xl p-7 sm:p-10 card-shadow border border-slate-100/80">
+            
+            <!-- Card Header -->
+            <div class="mb-7">
+                <p class="text-[11px] font-extrabold tracking-widest text-brand-600 uppercase mb-1.5">
+                    WELCOME BACK
+                </p>
+                <h1 class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight mb-2">
+                    Sign in to FIVE CENTER
+                </h1>
+                <p class="text-sm text-slate-500">
+                    Use your center email or center credentials to continue.
+                </p>
+            </div>
+
+            <!-- Session Status -->
+            @if (session('status'))
+                <div class="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>{{ session('status') }}</span>
+                </div>
+            @endif
+            <!-- Session Status -->
+    {{-- <x-auth-session-status class="mb-4" :status="session('status')" /> --}}
+
+            <!-- Validation Errors -->
+            @if ($errors->any())
+                <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                    <div>
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                @csrf
+
+                <!-- Email Address -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-700 mb-2">
+                        Email address
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-envelope text-sm"></i>
+                        </div>
+                        <input 
+                            id="email" 
+                            type="email" 
+                            name="email" 
+                            value="{{ old('email', 'dfdfdfsdf') }}" 
+                            required 
+                            autofocus 
+                            autocomplete="username"
+                            placeholder="name@fivecenter.com"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all"
+                        >
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="password" class="block text-sm font-medium text-slate-700">
+                            Password
+                        </label>
+                        @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
+                                Forgot password?
+                            </a>
+                        @endif
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <input 
+                            id="password" 
+                            type="password" 
+                            name="password" 
+                            required 
+                            autocomplete="current-password"
+                            placeholder="••••"
+                            class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all"
+                        >
+                        <!-- Toggle Password Visibility -->
+                        <button 
+                            type="button" 
+                            onclick="togglePassword()"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                            aria-label="Toggle password visibility"
+                        >
+                            <i id="eye-icon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center pt-0.5">
+                    <input 
+                        id="remember_me" 
+                        type="checkbox" 
+                        name="remember" 
+                        {{ old('remember') ? 'checked' : '' }}
+                        class="w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500/30 cursor-pointer"
+                    >
+                    <label for="remember_me" class="ml-2.5 text-sm text-slate-600 cursor-pointer select-none">
+                        Remember me on this device
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2">
+                    <button 
+                        type="submit" 
+                        class="w-full py-3.5 px-6 rounded-xl bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all brand-glow"
+                    >
+                        <span>Sign in</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Register Link -->
+            <div class="mt-7 text-center text-sm text-slate-500">
+                <span>New student?</span>
+                <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-700 underline underline-offset-4 decoration-brand-300 hover:decoration-brand-600 transition-all ml-1">
+                    Create an account
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="py-6 text-center text-xs text-slate-400">
+        &copy; {{ date('Y') }} Five Center. All rights reserved.
+    </footer>
+</body>
+</html>
