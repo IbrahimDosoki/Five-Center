@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,13 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('dashboard');
+
+    Route::middleware(['auth', 'active'])->prefix('academic-years')->name('academic-years.')->group(function () {
+        Route::get('/', [AcademicYearController::class, 'index'])->name('index');
+        Route::post('/', [AcademicYearController::class, 'store'])->name('store');
+        Route::put('/{academicYear}', [AcademicYearController::class, 'update'])->name('update');
+        Route::patch('/{academicYear}/current', [AcademicYearController::class, 'setCurrent'])->name('set-current');
+    });
 });
 
 Route::middleware(['auth', 'active', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

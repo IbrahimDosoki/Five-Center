@@ -67,6 +67,11 @@
                         <i class="fa-solid fa-layer-group {{ request()->routeIs('groups.*', '*.groups.*') ? 'text-brand-400' : '' }} text-xs w-4 text-center"></i>
                         <span>Groups &amp; Classes</span>
                     </a>
+                    <a href="{{ route('admin.academic-years.index') }}"
+                        class="flex items-center gap-3 px-3 py-2 rounded-xl {{ request()->routeIs('admin.academic-years.*', 'admin.academic-years.*') ? $activeClass : $inactiveClass }}">
+                        <i class="fa-solid fa-calendar {{ request()->routeIs('admin.academic-years.*', 'admin.academic-years.*') ? 'text-brand-400' : '' }} text-xs w-4 text-center"></i>
+                        <span>Academic Years</span>
+                    </a>
                 </div>
             </div>
 
